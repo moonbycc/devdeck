@@ -82,12 +82,16 @@ dev            # 连开发机 + 弹任务选择器
 | `dev` | 连开发机并弹任务选择器（fzf） |
 | `dev <名字>` | 直达 / 新建名为 `<名字>` 的任务会话 |
 | `devall` | 为每个任务各开一个本机终端窗口（默认 Ghostty） |
-| `fwd <端口> [本机端口]` | 转发开发机端口到本机 |
-| `unfwd <端口>` | 取消某条转发 |
-| `fwdstop` | 关掉转发连接 |
+| `fwd <端口> [本机端口]` | 转发开发机端口到本机（会记住，断线/重开窗口自动恢复） |
+| `unfwd <端口>` | 取消某条转发（并从记录里删除） |
+| `fwdstop` | 断开转发连接（保留记录，可恢复） |
+| `fwdrestore` | 手动重连所有记住的转发 |
+| `fwdclear` | 清空转发记录（以后不再自动恢复） |
 | `devport` | 端口转发可视化控制台（空格 开/关） |
 | `devtheme` | 弹主题预览选择器；`devtheme <名>` 直接切 |
 | `devsync` | 从开发机同步最新命令文件 |
+
+> **端口转发自动恢复**：转发走的是独立 SSH 隧道（mosh 不支持转发），断网/休眠会断开。devdeck 把开过的转发记到 `~/.devfwd`，**新开窗口时若隧道已断会后台静默重连**，不用手动重开。
 
 **tmux 内**：`Ctrl-b` 然后 `空格` = 任务选择器；`Ctrl-b T` = 主题选择器；`Ctrl-b m` = 临时开关鼠标。
 复制：按住 `Shift` 拖选（走终端原生选择 → 系统剪贴板）。
@@ -118,6 +122,23 @@ devtheme show       # 列出全部
 
 ---
 
+## Ghostty tab 状态灯（可选）
+
+让每个终端 tab 的标题显示当前对话状态，扫一眼就知道哪个在跑、哪个等你：
+
+| 灯 | 含义 |
+|---|---|
+| ⏳ | 正在跑 |
+| ✅ | 答完了，轮到你 |
+| ⚠️ | 卡住，待你确认/授权 |
+| 💤 | 就绪 |
+
+原理：`tmux set-titles`（已在 `tmux.conf`）把会话变量 `@claude_status` 透传成终端标题；Claude Code 的 hooks 在状态切换时调用 `~/.local/bin/claude-tmux-status` 写入。启用：把 `server/claude-hooks.example.json` 里的 4 个 hooks **合并**进 `~/.claude/settings.json`（已有 `hooks` 就并入，别整体覆盖）。tab 标题即变成 `✅ 任务名`。想换图标改 `claude-tmux-status` 里那张表。
+
+> mosh 会给标题加 `[mosh] ` 前缀；`dev`/`devall` 已用 `MOSH_TITLE_NOPREFIX=1` 去掉。
+
+---
+
 ## 自定义点
 
 - **开发机地址**：`~/.devdeck.conf` 里的 `DEVHOST`。
@@ -143,8 +164,9 @@ devdeck/
 ├── install-client.sh        # 本机安装
 ├── devdeck.conf.example      # 客户端配置样例
 ├── server/
-│   ├── bin/{devtheme,rlbar,tpick}
+│   ├── bin/{devtheme,rlbar,tpick,claude-tmux-status}
 │   ├── tmux.conf
+│   ├── claude-hooks.example.json
 │   └── statusline.sh
 └── client/
     ├── devcmds.zsh

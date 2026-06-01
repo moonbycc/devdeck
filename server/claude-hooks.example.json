@@ -1,0 +1,19 @@
+{
+  "//": "把下面 hooks 里的 4 个事件合并进开发机的 ~/.claude/settings.json（已有 hooks 就并入，别整体覆盖）。",
+  "//tab状态灯": "Claude Code 在这些时机调用 claude-tmux-status，写 tmux @claude_status，再由 set-titles 显示到 Ghostty tab。",
+  "//图标": "busy=⏳正在跑  done=✅轮到你  attn=⚠️待你确认  ready=💤就绪（想换图标改 ~/.local/bin/claude-tmux-status 里的表）",
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "~/.local/bin/claude-tmux-status ready" } ] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [ { "type": "command", "command": "~/.local/bin/claude-tmux-status busy" } ] }
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "~/.local/bin/claude-tmux-status done" } ] }
+    ],
+    "Notification": [
+      { "hooks": [ { "type": "command", "command": "~/.local/bin/claude-tmux-status attn" } ] }
+    ]
+  }
+}

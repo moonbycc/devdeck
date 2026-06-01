@@ -23,10 +23,13 @@ _list(){
 }
 _toggle(){
   local p="$1"; [ -z "$p" ] && return
+  local f="$HOME/.devfwd"
   if _fwded | grep -qx "$p"; then
     ssh -o ControlPath="$CM" -O cancel -L "${p}:localhost:${p}" "$DEVHOST" 2>/dev/null
+    [ -f "$f" ] && { grep -vxF "$p:$p" "$f" > "$f.t" 2>/dev/null; mv "$f.t" "$f"; }
   else
     ssh -o ControlPath="$CM" -O forward -L "${p}:localhost:${p}" "$DEVHOST" 2>/dev/null
+    touch "$f"; grep -qxF "$p:$p" "$f" 2>/dev/null || echo "$p:$p" >> "$f"
   fi
 }
 case "${1:-}" in

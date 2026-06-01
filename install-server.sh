@@ -18,7 +18,8 @@ mkdir -p "$HOME/.local/bin"
 install -m 0755 "$HERE/server/bin/devtheme" "$HOME/.local/bin/devtheme"
 install -m 0755 "$HERE/server/bin/rlbar"    "$HOME/.local/bin/rlbar"
 install -m 0755 "$HERE/server/bin/tpick"    "$HOME/.local/bin/tpick"
-echo "  ✓ 引擎脚本 -> ~/.local/bin (devtheme / rlbar / tpick)"
+install -m 0755 "$HERE/server/bin/claude-tmux-status" "$HOME/.local/bin/claude-tmux-status"
+echo "  ✓ 引擎脚本 -> ~/.local/bin (devtheme / rlbar / tpick / claude-tmux-status)"
 case ":$PATH:" in *":$HOME/.local/bin:"*) :;; *) echo "  ⚠ ~/.local/bin 不在 PATH 里，建议在 shell 启动文件加： export PATH=\"\$HOME/.local/bin:\$PATH\"";; esac
 
 # 3) tmux 配置（备份已有的）
@@ -47,3 +48,4 @@ echo "  · 重连/重载 tmux 后生效；已在 tmux 里可 tmux source ~/.tmux
 echo "  · 切主题：  devtheme            （预览选择器，Ctrl-b T 也行）"
 echo "  · 任务菜单：tmux 里 Ctrl-b 然后 空格"
 echo "  · 额度进度条：把 ~/.claude/statusline.sh 挂到 Claude Code 的 statusLine（见 README）"
+echo "  · tab 状态灯：把 server/claude-hooks.example.json 的 hooks 合并进 ~/.claude/settings.json（见 README）"

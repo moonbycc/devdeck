@@ -23,9 +23,9 @@ devsync() {
 # dev <任务>   直达/新建名为 <任务> 的会话
 dev() {
   if [[ -n "$1" ]]; then
-    mosh "$DEVHOST" -- tmux new-session -A -s "$1"
+    MOSH_TITLE_NOPREFIX=1 mosh "$DEVHOST" -- tmux new-session -A -s "$1"
   else
-    mosh "$DEVHOST" -- sh -c 'exec "$HOME/.local/bin/tpick"'
+    MOSH_TITLE_NOPREFIX=1 mosh "$DEVHOST" -- sh -c 'exec "$HOME/.local/bin/tpick"'
   fi
 }
 
@@ -36,29 +36,48 @@ devall() {
   [[ -z "$sessions" ]] && { echo "开发机上没有任务"; return; }
   echo "$sessions" | while read -r s; do
     [[ -z "$s" ]] && continue
-    "$gh" -e mosh "$DEVHOST" -- tmux new-session -A -s "$s" >/dev/null 2>&1 &
+    "$gh" -e env MOSH_TITLE_NOPREFIX=1 mosh "$DEVHOST" -- tmux new-session -A -s "$s" >/dev/null 2>&1 &
   done
   echo "已为这些任务各开一个窗口："; echo "$sessions"
 }
 
 # ---- 端口转发（替代 IDE 的转发功能；走独立 SSH ControlMaster，因 mosh 不支持转发）----
+_DEV_FWD="$HOME/.devfwd"   # 记住的转发集（每行 本机端口:开发机端口）；断线/重开窗口后据此自动恢复
 _dev_master() {
   ssh -o ControlPath="$_DEV_CM" -O check "$DEVHOST" 2>/dev/null && return 0
-  ssh -o ControlMaster=auto -o ControlPath="$_DEV_CM" -o ControlPersist=yes -fN "$DEVHOST"
+  ssh -o ControlMaster=auto -o ControlPath="$_DEV_CM" -o ControlPersist=yes \
+      -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -fN "$DEVHOST"
 }
+_fwd_remember(){ touch "$_DEV_FWD"; grep -qxF "$1:$2" "$_DEV_FWD" 2>/dev/null || echo "$1:$2" >> "$_DEV_FWD"; }
+_fwd_forget(){ [[ -f "$_DEV_FWD" ]] || return 0; grep -vxF "$1:$2" "$_DEV_FWD" > "$_DEV_FWD.t" 2>/dev/null; mv "$_DEV_FWD.t" "$_DEV_FWD"; }
 fwd() {   # fwd <开发机端口> [本机端口]
   [[ -z "$1" ]] && { echo "用法: fwd <开发机端口> [本机端口]"; return 1; }
   local r="$1" l="${2:-$1}"; _dev_master || return 1
   ssh -o ControlPath="$_DEV_CM" -O forward -L "${l}:localhost:${r}" "$DEVHOST" \
-    && echo "✓ http://localhost:${l}  →  开发机:${r}"
+    && { _fwd_remember "$l" "$r"; echo "✓ http://localhost:${l}  →  开发机:${r}（已记住，断线重开自动恢复）"; }
 }
 unfwd() { # unfwd <开发机端口> [本机端口]
   [[ -z "$1" ]] && { echo "用法: unfwd <开发机端口> [本机端口]"; return 1; }
   local r="$1" l="${2:-$1}"
-  ssh -o ControlPath="$_DEV_CM" -O cancel -L "${l}:localhost:${r}" "$DEVHOST" \
-    && echo "✓ 已取消 本机:${l}"
+  ssh -o ControlPath="$_DEV_CM" -O cancel -L "${l}:localhost:${r}" "$DEVHOST" 2>/dev/null
+  _fwd_forget "$l" "$r"; echo "✓ 已取消 本机:${l}"
 }
-fwdstop() { ssh -o ControlPath="$_DEV_CM" -O exit "$DEVHOST" 2>/dev/null; echo "已关闭转发连接"; }
+fwdstop() { ssh -o ControlPath="$_DEV_CM" -O exit "$DEVHOST" 2>/dev/null; echo "已断开转发连接（记住的转发仍在；fwdrestore 或重开窗口可恢复，fwdclear 清空记录）"; }
+fwdclear(){ : > "$_DEV_FWD" 2>/dev/null; echo "已清空记住的转发"; }
+fwdrestore() {
+  [[ -s "$_DEV_FWD" ]] || { echo "没有记住的转发"; return 0; }
+  _dev_master || return 1
+  local n=0 l r
+  while IFS=: read -r l r; do
+    [[ -z "$l" ]] && continue
+    ssh -o ControlPath="$_DEV_CM" -O forward -L "${l}:localhost:${r}" "$DEVHOST" 2>/dev/null && n=$((n+1))
+  done < "$_DEV_FWD"
+  echo "✓ 已恢复 $n 条端口转发"
+}
+# 新开窗口时：若转发连接已断且有记住的转发，则后台静默恢复
+if [[ $- == *i* && -s "$_DEV_FWD" ]]; then
+  ssh -o ControlPath="$_DEV_CM" -O check "$DEVHOST" 2>/dev/null || ( fwdrestore >/dev/null 2>&1 & )
+fi
 
 # devport —— 端口转发可视化控制台（空格开/关），脚本本体在 ~/.devport
 devport() {

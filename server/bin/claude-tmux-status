@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# claude-tmux-status —— Claude Code hooks 调用：把"对话状态"映射成一个状态图标，
+# 写进 tmux 会话变量 @claude_status，再由 set-titles 显示到 Ghostty tab。
+#   用法：claude-tmux-status <busy|done|attn|ready>
+#   busy=正在跑  done=轮到你  attn=待你确认  ready=就绪
+# 想换图标只改下面这张表即可。
+[ -z "${TMUX:-}" ] && exit 0
+case "${1:-}" in
+  busy)  g='⏳' ;;
+  done)  g='✅' ;;
+  attn)  g='⚠️' ;;
+  ready) g='💤' ;;
+  *)     g='' ;;
+esac
+sess=$(tmux display-message -p -t "${TMUX_PANE:-}" '#{session_name}' 2>/dev/null)
+[ -z "$sess" ] && exit 0
+tmux set-option -t "$sess" @claude_status "$g" 2>/dev/null
+tmux refresh-client 2>/dev/null   # 立即重画，标题即时更新
+exit 0
