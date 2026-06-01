@@ -12,6 +12,19 @@
 
 ---
 
+## 前置检查清单（Prerequisites）
+
+装之前先确认这 4 条——它们是**你的环境**要提供的，devdeck 不负责（也搬不过来）：
+
+- [ ] **本机已经能 `ssh <开发机>` 连上。** 这是最大前提。认证方式（密钥 / 密码 / Kerberos / 跳板机）是你自己的事，devdeck 不掺和——只要 `ssh <开发机> echo ok` 能通就行。连不上请先解决登录。
+- [ ] **依赖装好。** 开发机：`tmux≥3.3`、`fzf≥0.38`、`bash`、`python3`（额度条用）、`ss`（列端口用）。本机：`mosh`、`fzf`、`ssh`、`lsof`。安装脚本会检查并报缺；macOS 上能自动 `brew install`，Linux 上需你用包管理器装。
+- [ ] **终端够格。** 用支持真彩色 + OSC52 的终端（Ghostty / iTerm2 / WezTerm 等），否则主题配色和复制会不正常。`devall` 默认找 Ghostty，用别的终端改 `devcmds.zsh` 里一行即可。
+- [ ] **这是两台机器的事。** 开发机跑 `install-server.sh`，本机跑 `install-client.sh`，不是单机一键。
+
+> 一句话：**有一台能 ssh 上去的开发机 + 一个像样的终端**，就能装；连 ssh 都没通的话先弄登录。
+
+---
+
 ## 它由什么组成
 
 ```
