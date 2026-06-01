@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+# devtheme —— 主题引擎
+#   magi(EVA) cyber(2077) ghost(攻壳) matrix(黑客帝国) akira(阿基拉) blade(银翼杀手) tron pipboy(辐射)
+THEMEFILE="$HOME/.devtheme"
+TMUXTHEME="$HOME/.tmux-theme.conf"
+SELF="$(command -v devtheme 2>/dev/null || echo "$0")"
+current(){ cat "$THEMEFILE" 2>/dev/null || echo magi; }
+
+emit(){
+  case "$1" in
+    cyber)
+      echo "TH_FZF='bg:#0a0e0f,fg:#00e5ff,fg+:#fcee0a,bg+:#15191a,hl:#ff003c,hl+:#ff003c,border:#fcee0a,label:#ff003c,prompt:#fcee0a,pointer:#ff003c,marker:#00e5ff,header:#fcee0a,info:#0a8fa3,gutter:#0a0e0f,preview-fg:-1,preview-bg:-1'"
+      echo "TH_RULE='▰'"; echo "TH_TITLE='C Y B E R P U N K   2 0 7 7'"; echo "TH_SUB='NIGHT CITY · NETRUNNER · 入侵协议'"; echo "TH_ORG='NETWATCH'"; echo "TH_PROMPT='NET▮ '"; echo "TH_POINTER='▸'";;
+    ghost)
+      echo "TH_FZF='bg:#000a08,fg:#00e5b0,fg+:#7dffd4,bg+:#04140f,hl:#38f9ff,hl+:#38f9ff,border:#00ff9c,label:#38f9ff,prompt:#00ff9c,pointer:#38f9ff,marker:#7dffd4,header:#00ffb0,info:#0a8f6f,gutter:#000a08,preview-fg:-1,preview-bg:-1'"
+      echo "TH_RULE='╤'"; echo "TH_TITLE='G H O S T   I N   T H E   S H E L L'"; echo "TH_SUB='PUBLIC SECURITY SECTION 9 · 攻壳机动队'"; echo "TH_ORG='SECTION 9'"; echo "TH_PROMPT='S9▶ '"; echo "TH_POINTER='▶'";;
+    matrix)
+      echo "TH_FZF='bg:#000000,fg:#00d633,fg+:#00ff41,bg+:#001a00,hl:#00ff41,hl+:#b6ffb6,border:#008f11,label:#00ff41,prompt:#00ff41,pointer:#00ff41,marker:#b6ffb6,header:#00ff41,info:#006a0c,gutter:#000000,preview-fg:-1,preview-bg:-1'"
+      echo "TH_RULE='╌'"; echo "TH_TITLE='T H E   M A T R I X'"; echo "TH_SUB='WAKE UP, NEO · 尾随白兔'"; echo "TH_ORG='ZION'"; echo "TH_PROMPT='NEO▸ '"; echo "TH_POINTER='▸'";;
+    akira)
+      echo "TH_FZF='bg:#0a0000,fg:#ff4d4d,fg+:#ff8080,bg+:#1a0505,hl:#2de2e6,hl+:#2de2e6,border:#ff2222,label:#2de2e6,prompt:#ff2222,pointer:#ff2222,marker:#2de2e6,header:#ff3333,info:#8f2020,gutter:#0a0000,preview-fg:-1,preview-bg:-1'"
+      echo "TH_RULE='═'"; echo "TH_TITLE='A K I R A'"; echo "TH_SUB='NEO-TOKYO · 念力觉醒'"; echo "TH_ORG='NEO-TOKYO'"; echo "TH_PROMPT='AKIRA▸ '"; echo "TH_POINTER='▸'";;
+    blade)
+      echo "TH_FZF='bg:#05080a,fg:#00d4d4,fg+:#5ff0f0,bg+:#0e1518,hl:#ff2e88,hl+:#ff2e88,border:#ffae00,label:#ff2e88,prompt:#ffae00,pointer:#ff2e88,marker:#00d4d4,header:#ffae00,info:#0a7a7a,gutter:#05080a,preview-fg:-1,preview-bg:-1'"
+      echo "TH_RULE='━'"; echo "TH_TITLE='B L A D E   R U N N E R   2 0 4 9'"; echo "TH_SUB='WALLACE CORP · 银翼杀手 · 仿生人'"; echo "TH_ORG='WALLACE'"; echo "TH_PROMPT='K▸ '"; echo "TH_POINTER='▸'";;
+    tron)
+      echo "TH_FZF='bg:#000508,fg:#00b8d4,fg+:#7df9ff,bg+:#001318,hl:#ff6a00,hl+:#ff6a00,border:#00e5ff,label:#ff6a00,prompt:#00e5ff,pointer:#ff6a00,marker:#00e5ff,header:#00e5ff,info:#0a7a8f,gutter:#000508,preview-fg:-1,preview-bg:-1'"
+      echo "TH_RULE='━'"; echo "TH_TITLE='T R O N'"; echo "TH_SUB='THE GRID · ENCOM · 进入网格'"; echo "TH_ORG='ENCOM'"; echo "TH_PROMPT='TRON▸ '"; echo "TH_POINTER='▸'";;
+    pipboy)
+      echo "TH_FZF='bg:#001a06,fg:#2ad655,fg+:#9dffb8,bg+:#02240c,hl:#33ff66,hl+:#9dffb8,border:#1f9f43,label:#33ff66,prompt:#33ff66,pointer:#33ff66,marker:#9dffb8,header:#33ff66,info:#1a7a38,gutter:#001a06,preview-fg:-1,preview-bg:-1'"
+      echo "TH_RULE='═'"; echo "TH_TITLE='P I P - B O Y   3 0 0 0'"; echo "TH_SUB='VAULT-TEC · 避难所科技'"; echo "TH_ORG='VAULT 101'"; echo "TH_PROMPT='VAULT▸ '"; echo "TH_POINTER='▸'";;
+    *)
+      echo "TH_FZF='bg:#000000,fg:#ff8c00,fg+:#ffc000,bg+:#1a0d00,hl:#ff2000,hl+:#ff2000,border:#ff6600,label:#ff2000,prompt:#ff6600,pointer:#ff0000,marker:#ff0000,header:#ff7000,info:#aa5500,gutter:#000000,preview-fg:-1,preview-bg:-1'"
+      echo "TH_RULE='━'"; echo "TH_TITLE='M A G I   S Y S T E M'"; echo "TH_SUB='MELCHIOR·1   BALTHASAR·2   CASPER·3'"; echo "TH_ORG='NERV'"; echo "TH_PROMPT='MAGI▶ '"; echo "TH_POINTER='▶'";;
+  esac
+}
+
+emit_tmux(){
+  local BG FG HL HLFG DIM BADGE BADGEFG BADGEBG NAMEC ACTB INAB RBADGE
+  case "$1" in
+    cyber)  BG='#0a0e0f'; FG='#00e5ff'; HL='#fcee0a'; HLFG='#0a0e0f'; DIM='#1a6a78'; BADGE='2077';    BADGEFG='#0a0e0f'; BADGEBG='#fcee0a'; NAMEC='#00e5ff'; ACTB='#fcee0a'; INAB='#15303a';;
+    ghost)  BG='#000a08'; FG='#00e5b0'; HL='#00ff9c'; HLFG='#000a08'; DIM='#0a6a52'; BADGE='S9';      BADGEFG='#000a08'; BADGEBG='#00ff9c'; NAMEC='#38f9ff'; ACTB='#00ff9c'; INAB='#0a2a22';;
+    matrix) BG='#000000'; FG='#00d633'; HL='#00ff41'; HLFG='#000000'; DIM='#006a0c'; BADGE='MATRIX';  BADGEFG='#000000'; BADGEBG='#00ff41'; NAMEC='#00ff41'; ACTB='#00ff41'; INAB='#003a08';;
+    akira)  BG='#0a0000'; FG='#ff4d4d'; HL='#ff2222'; HLFG='#000000'; DIM='#8f2020'; BADGE='AKIRA';   BADGEFG='#000000'; BADGEBG='#ff2222'; NAMEC='#2de2e6'; ACTB='#ff2222'; INAB='#3a0808';;
+    blade)  BG='#05080a'; FG='#00b8b8'; HL='#ffae00'; HLFG='#05080a'; DIM='#7a6010'; BADGE='BR2049';  BADGEFG='#000000'; BADGEBG='#ffae00'; NAMEC='#ff2e88'; ACTB='#ffae00'; INAB='#1a3030';;
+    tron)   BG='#000508'; FG='#00b8d4'; HL='#00e5ff'; HLFG='#000508'; DIM='#0a5a6a'; BADGE='TRON';    BADGEFG='#000508'; BADGEBG='#00e5ff'; NAMEC='#ff6a00'; ACTB='#ff6a00'; INAB='#14333a';;
+    pipboy) BG='#001a06'; FG='#2ad655'; HL='#33ff66'; HLFG='#001a06'; DIM='#1a7a38'; BADGE='PIP-BOY'; BADGEFG='#001a06'; BADGEBG='#33ff66'; NAMEC='#33ff66'; ACTB='#33ff66'; INAB='#0a3a18';;
+    *)      BG='#0a0a0a'; FG='#ff8c00'; HL='#ff6600'; HLFG='#000000'; DIM='#7a4a10'; BADGE='MAGI';    BADGEFG='#000000'; BADGEBG='#ff6600'; NAMEC='#ffb000'; ACTB='#ff6600'; INAB='#3a2410';;
+  esac
+  case "$1" in
+    cyber)  RBADGE='▲ 连线';;  ghost)  RBADGE='◉ 潜入';;  matrix) RBADGE='⊙ 醒来';;
+    akira)  RBADGE='✦ 念力';;  blade)  RBADGE='◐ 仿生';;  tron)   RBADGE='◇ 网格';;
+    pipboy) RBADGE='◎ VAULT-TEC';;  *)  RBADGE='◈ 同步';;
+  esac
+  cat <<EOF
+set -g status-style "bg=$BG,fg=$FG"
+set -g status-left-length 40
+set -g status-left "#[fg=$BADGEFG,bg=$BADGEBG,bold] $BADGE #[fg=$BADGEFG,bg=$NAMEC,bold] ▶ #S #[fg=$NAMEC,bg=$BG]░ "
+set -g window-status-separator ""
+setw -g window-status-format "#{?#{>:#{session_windows},1},#[fg=$DIM] #I:#W ,}"
+setw -g window-status-current-format "#{?#{>:#{session_windows},1},#[fg=$HLFG]#[bg=$HL]#[bold] ▶#I:#W ,}"
+set -g status-right-length 70
+set -g status-right "#[fg=$HL,bold]#(~/.local/bin/rlbar)#[nobold] #[fg=$DIM]│ #[fg=$HL,bold]%H:%M #[fg=$BADGEFG,bg=$BADGEBG,bold] $RBADGE "
+set -g pane-border-style "fg=$INAB"
+set -g pane-active-border-style "fg=$ACTB"
+set -g mode-style "bg=$HL,fg=$HLFG,bold"
+set -g message-style "bg=$HL,fg=$HLFG,bold"
+EOF
+}
+
+preview(){
+  local P B A T S ORG RU N='\033[0m' bar BAR
+  case "$1" in
+    cyber)  P='\033[1;38;2;252;238;10m'; B='\033[38;2;0;229;255m';  A='\033[1;38;2;255;0;60m';   T='CYBERPUNK 2077';     S='NIGHT CITY · NETRUNNER';     ORG='NETWATCH';  RU='▰';;
+    ghost)  P='\033[1;38;2;0;255;156m';  B='\033[38;2;56;249;255m'; A='\033[1;38;2;125;255;212m';T='GHOST IN THE SHELL'; S='SECTION 9 · 攻壳机动队';      ORG='SECTION 9'; RU='╤';;
+    matrix) P='\033[1;38;2;0;255;65m';   B='\033[38;2;0;214;51m';   A='\033[1;38;2;182;255;182m';T='THE MATRIX';         S='ZION · 尾随白兔';            ORG='ZION';      RU='╌';;
+    akira)  P='\033[1;38;2;255;34;34m';  B='\033[38;2;255;107;107m';A='\033[1;38;2;45;226;230m'; T='AKIRA';              S='NEO-TOKYO · 念力觉醒';       ORG='NEO-TOKYO';  RU='═';;
+    blade)  P='\033[1;38;2;255;174;0m';  B='\033[38;2;0;212;212m';  A='\033[1;38;2;255;46;136m'; T='BLADE RUNNER 2049';  S='WALLACE · 仿生人';           ORG='WALLACE';   RU='━';;
+    tron)   P='\033[1;38;2;0;229;255m';  B='\033[38;2;125;249;255m';A='\033[1;38;2;255;106;0m';  T='TRON';               S='THE GRID · ENCOM';          ORG='ENCOM';     RU='━';;
+    pipboy) P='\033[1;38;2;51;255;102m'; B='\033[38;2;157;255;184m';A='\033[1;38;2;42;214;85m';  T='PIP-BOY 3000';       S='VAULT-TEC · 避难所科技';    ORG='VAULT 101'; RU='═';;
+    *)      P='\033[1;38;2;255;140;0m';  B='\033[38;2;255;192;0m';  A='\033[1;38;2;255;32;0m';   T='MAGI SYSTEM';        S='MELCHIOR · BALTHASAR · CASPER';ORG='NERV';   RU='━';;
+  esac
+  case "$1" in
+    cyber)  BAR='▰▰▓▰▰▰▱▱▱▱';;  ghost)  BAR='⣿⣿⣿⣿⣿⣿⣦⣀⡀⡀';;  matrix) BAR='██████╎·╎·';;
+    akira)  BAR='■■■■■◼□□□□';;   blade)  BAR='██▒███▓░░░';;     tron)   BAR='━━━━━▰────';;
+    pipboy) BAR='▮▮▮▮▮▮▮▓▯▯';;   *)      BAR='██████▌░░░';;
+  esac
+  bar=$(printf '%*s' 34 ''); bar=${bar// /$RU}
+  printf "$P%s$N\n"   "$bar"
+  printf "$P  %s$N\n" "$T"
+  printf "$B  %s$N\n" "$S"
+  printf "$P%s$N\n\n" "$bar"
+  printf "$A  ▶ feat-login$N   ◉运行   ~/proj/web\n"
+  printf "$B    bug-1234$N     待命    ~/proj/api\n"
+  printf "$B    review$N       待命    ~/proj\n\n"
+  printf "$P  ▌ %s · 任务控制台$N\n" "$ORG"
+  printf "$P  %s$N ${B}65%% ↻4h12m$N\n" "$BAR"
+}
+
+apply(){
+  echo "$1" > "$THEMEFILE"
+  emit_tmux "$1" > "$TMUXTHEME"
+  tmux source-file ~/.tmux.conf 2>/dev/null
+  echo "✓ 已切到 [$1] 主题"
+}
+
+pick(){
+  command -v fzf >/dev/null 2>&1 || { show; return; }
+  local sel
+  sel=$(printf '%s\n' magi cyber ghost matrix akira blade tron pipboy \
+    | fzf --ansi --reverse --no-multi --height=100% \
+        --prompt='主题▶ ' --pointer='▶' \
+        --header=$'选主题  ↑↓ 预览 · Enter 应用 · ESC 取消' --header-first \
+        --preview "$SELF __preview {}" --preview-window='right,62%,wrap' \
+        --color='bg:#000000,fg:#cccccc,fg+:#ffffff,border:#888888,header:#888888,prompt:#cccccc,pointer:#ffffff')
+  [[ -n "$sel" ]] && apply "$sel"
+}
+
+show(){
+  echo "当前主题: $(current)"
+  echo "可选: magi(EVA) cyber(2077) ghost(攻壳) matrix(黑客帝国) akira(阿基拉) blade(银翼杀手) tron pipboy(辐射)"
+  echo "切换: devtheme <名字>   或直接 devtheme 弹预览选择器"
+}
+
+case "${1:-}" in
+  __emit)    emit "${2:-$(current)}"; exit 0;;
+  __tmux)    emit_tmux "${2:-$(current)}"; exit 0;;
+  __preview) preview "${2:-magi}"; exit 0;;
+  show)      show; exit 0;;
+  "")        pick; exit 0;;
+  magi|cyber|ghost|matrix|akira|blade|tron|pipboy) apply "$1"; exit 0;;
+  *) echo "未知主题: $1"; show; exit 1;;
+esac

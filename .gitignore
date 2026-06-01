@@ -1,0 +1,4 @@
+*.bak
+*.bak.devdeck
+.DS_Store
+*.swp

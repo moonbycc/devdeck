@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# rlbar —— 额度条; 每套主题各自的"花活"渲染(部分带动画, tmux 每秒刷新驱动)
+# 只输出纯字符, 颜色由 tmux 外层统一上 ($HL)
+f=/tmp/claude_ratelimit
+[ -s "$f" ] || exit 0
+read -r h5p h5r d7p d7r < "$f"
+[ -z "$h5p" ] && exit 0
+TH=$(cat ~/.devtheme 2>/dev/null); TH=${TH:-magi}
+T=$(date +%s)
+N=10
+
+fl_of(){ local p=${1%%.*}; [ -z "$p" ] && p=0; [ "$p" -gt 100 ] && p=100; echo $((p*N/100)); }
+
+bar(){
+  local pct=${1%%.*}; [ -z "$pct" ] && pct=0
+  local fl=$(fl_of "$pct") i out=''
+  case "$TH" in
+    magi)   # EVA 同步率: 八级子格平滑
+      local e=$((pct*N*8/100)); local full=$((e/8)) rem=$((e%8)); local parts=(▏ ▎ ▍ ▌ ▋ ▊ ▉)
+      for i in $(seq 1 $N); do
+        if   [ "$i" -le "$full" ]; then out="$out█"
+        elif [ "$i" -eq $((full+1)) ] && [ "$rem" -gt 0 ]; then out="$out${parts[$((rem-1))]}"
+        else out="$out░"; fi
+      done ;;
+    cyber)  # 故障闪烁: 第 (秒%N) 格抖动
+      local g=$((T % N)) gl=(▓ ▒ ▚ ▞)
+      for i in $(seq 1 $N); do
+        if   [ $((i-1)) -eq "$g" ]; then out="$out${gl[$((T%4))]}"
+        elif [ "$i" -le "$fl" ];    then out="$out▰"
+        else out="$out▱"; fi
+      done ;;
+    ghost)  # braille 数据密度
+      for i in $(seq 1 $N); do
+        if   [ "$i" -le "$fl" ];     then out="$out⣿"
+        elif [ "$i" -eq $((fl+1)) ]; then out="$out⣦"
+        elif [ "$i" -eq $((fl+2)) ]; then out="$out⣀"
+        else out="$out⡀"; fi
+      done ;;
+    matrix) # 代码雨: 满=█, 空白雨滴每秒下落
+      for i in $(seq 1 $N); do
+        if [ "$i" -le "$fl" ]; then out="$out█"
+        else case $(((i+T)%3)) in 0) out="$out╎";; 1) out="$out·";; *) out="$out ";; esac; fi
+      done ;;
+    akira)  # 能量搏动: 填充头脉冲
+      local node=(◆ ■ ◼)
+      for i in $(seq 1 $N); do
+        if   [ "$i" -eq "$fl" ] && [ "$fl" -gt 0 ]; then out="$out${node[$((T%3))]}"
+        elif [ "$i" -le "$fl" ]; then out="$out■"
+        else out="$out□"; fi
+      done ;;
+    blade)  # 光扫: 亮带在填充区移动
+      local sp=0; [ "$fl" -gt 0 ] && sp=$((T % fl + 1))
+      for i in $(seq 1 $N); do
+        if   [ "$i" -eq "$sp" ];     then out="$out▒"
+        elif [ "$i" -le "$fl" ];     then out="$out█"
+        elif [ "$i" -eq $((fl+1)) ]; then out="$out▓"
+        else out="$out░"; fi
+      done ;;
+    tron)   # 光迹: 光环节点领头
+      for i in $(seq 1 $N); do
+        if   [ "$i" -eq "$fl" ] && [ "$fl" -gt 0 ]; then out="$out▰"
+        elif [ "$i" -le "$fl" ]; then out="$out━"
+        else out="$out─"; fi
+      done ;;
+    pipboy) # CRT 扫描线每秒移动
+      local sc=$((T % N + 1))
+      for i in $(seq 1 $N); do
+        if   [ "$i" -eq "$sc" ]; then out="$out▓"
+        elif [ "$i" -le "$fl" ]; then out="$out▮"
+        else out="$out▯"; fi
+      done ;;
+    *) for i in $(seq 1 $N); do [ "$i" -le "$fl" ] && out="$out█" || out="$out░"; done ;;
+  esac
+  printf '%s' "$out"
+}
+seg(){ printf '%s %s%%' "$(bar "$1")" "${1%%.*}"; [ -n "$2" ] && [ "$2" != "-" ] && printf ' ↻%s' "$2"; }
+seg "$h5p" "$h5r"; printf '   '; seg "$d7p" "$d7r"

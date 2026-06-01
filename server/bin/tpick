@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# tpick — 任务(会话)选择器，主题由 devtheme 提供
+#   ↑↓ 选 · 打字过滤 · 打新名字回车=新建任务 · Enter 进入 · Ctrl-X 关闭任务 · Esc 退出
+set -uo pipefail
+SELF="$(command -v tpick 2>/dev/null || echo "$0")"
+
+gen_list() {
+  local now name info wins att act path cmd d rel st
+  now=$(date +%s)
+  tmux list-sessions -F '#{session_name}' 2>/dev/null | while read -r name; do
+    [[ "$name" =~ ^_ ]] && continue   # 约定：以 _ 开头的会话视为隐藏，不在选择器中列出
+    info=$(tmux display-message -p -t "$name" \
+      '#{session_windows}	#{session_attached}	#{session_activity}	#{pane_current_path}	#{pane_current_command}' 2>/dev/null)
+    IFS=$'\t' read -r wins att act path cmd <<<"$info"
+    d=$(( now - ${act:-$now} ))
+    if   (( d<60 ));   then rel="${d}秒"
+    elif (( d<3600 )); then rel="$((d/60))分"
+    elif (( d<86400 ));then rel="$((d/3600))时"
+    else                    rel="$((d/86400))天"; fi
+    path=${path/#$HOME/\~}
+    st="待命"; (( ${att:-0}>0 )) && st="◉运行"
+    printf '%s\t%s\t%s窗\t%s\t%s\t%s前\n' "$name" "$st" "${wins:-?}" "${path:-?}" "${cmd:-?}" "$rel"
+  done | column -t -s $'\t'
+}
+
+if [[ "${1:-}" == "__list" ]]; then gen_list; exit 0; fi
+
+# 主题
+TH_FZF=''; eval "$("$HOME/.local/bin/devtheme" __emit 2>/dev/null)"
+: "${TH_FZF:=bg:#000000,fg:#ff8c00,border:#ff6600,prompt:#ff6600,pointer:#ff0000,header:#ff7000,preview-fg:-1,preview-bg:-1}"
+: "${TH_RULE:=━}"; : "${TH_TITLE:=M A G I   S Y S T E M}"; : "${TH_SUB:=MELCHIOR·BALTHASAR·CASPER}"
+: "${TH_ORG:=NERV}"; : "${TH_PROMPT:=▶ }"; : "${TH_POINTER:=▶}"
+bar=$(printf '%*s' 48 ''); bar=${bar// /$TH_RULE}
+HDR="$bar
+  $TH_TITLE        代号:777
+  $TH_SUB
+  ↑↓ 选择 · 输入新名=新建 · ^X 关闭 · ESC 退出"
+
+# 监视窗朝向自适应：物理竖屏(行×2>列)放底部
+if [[ -n "${TMUX:-}" ]]; then
+  read -r _cols _lines < <(tmux display-message -p '#{client_width} #{client_height}' 2>/dev/null)
+fi
+_cols=${_cols:-$(tput cols 2>/dev/null || echo 80)}
+_lines=${_lines:-$(tput lines 2>/dev/null || echo 24)}
+if (( _lines * 2 > _cols )); then PREVIEW_POS='down,50%,wrap,border-sharp'; else PREVIEW_POS='right,55%,wrap,border-sharp'; fi
+
+sel=$(gen_list | fzf \
+  --ansi --no-multi --print-query --reverse --header-first \
+  --header="$HDR" \
+  --border=sharp --border-label=" $TH_ORG · 任务控制台 " --border-label-pos=3 \
+  --prompt="$TH_PROMPT" --pointer="$TH_POINTER" --marker='✓' \
+  --color="$TH_FZF" \
+  --preview 'tmux capture-pane -ep -t {1} 2>/dev/null | tail -40' \
+  --preview-window="$PREVIEW_POS" \
+  --preview-label=' 实时监视 ' \
+  --bind "ctrl-x:execute-silent(tmux kill-session -t {1})+reload($SELF __list)")
+code=$?
+[[ "$code" == 130 ]] && exit 0
+
+query=$(sed -n 1p <<<"$sel")
+row=$(sed -n 2p <<<"$sel")
+if [[ "$code" == 0 && -n "$row" ]]; then
+  target=$(awk '{print $1}' <<<"$row")
+elif [[ -n "$query" ]]; then
+  target=$(printf '%s' "$query" | tr ' .:' '---')
+else
+  exit 0
+fi
+[[ -z "$target" ]] && exit 0
+
+if [[ -n "${TMUX:-}" ]]; then
+  tmux has-session -t "=$target" 2>/dev/null || tmux new-session -d -s "$target"
+  exec tmux switch-client -t "=$target"
+else
+  exec tmux new-session -A -s "$target"
+fi

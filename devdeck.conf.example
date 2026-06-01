@@ -1,0 +1,7 @@
+# devdeck 客户端配置 —— 复制成 ~/.devdeck.conf 并改成你自己的开发机。
+# 格式就是你平时 ssh / mosh 后面跟的那串（用你的认证方式能连上的写法）。
+#
+#   DEVHOST="me@dev.example.com"
+#   DEVHOST="dev@203.0.113.10"        # 也可以直接用 IP
+#
+DEVHOST="me@dev.example.com"
